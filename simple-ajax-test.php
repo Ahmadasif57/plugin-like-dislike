@@ -32,26 +32,31 @@ add_action('wp_ajax_nopriv_pld_like_post', 'pld_like_post');
 
 
 function pld_like_post() {
-global $wpdb;
+    global $wpdb;
+    $post_id = $_POST['post_id'];
+    $table_name = $wpdb->prefix . 'like_dislike';
 
-$table_name = $wpdb->prefix . 'like_dislike';
+    $data = array(
+        'post_id'   => $post_id,
+        'likes'     => 2,
+        'dislikes'  => 3
+    );
 
-$wpdb->insert(
-    $table_name,
-    array(
-        'post_id'  => 1,
-        'likes' => 2,
-        'dislikes'   => 3
-    ),
-    array(
-        '%s',
-        '%s',
-        '%d'
-    )
-);
+    $format = array(
+        '%d', // post_id
+        '%d', // likes
+        '%d'  // dislikes
+    );
 
+    // Insert karna
+    $response = $wpdb->insert( $table_name, $data, $format );
+
+    if ( $response !== false ) {
+        wp_send_json_success( $data);
+    } else {
+        wp_send_json_error( 'Insert failed' );
+    }
 }
-
 
 
 
